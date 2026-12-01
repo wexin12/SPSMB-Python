@@ -50,12 +50,23 @@ def winning_actions(b, p, fl):
     return res
 
 def tactics(b, p, fl):
-    w = winning_actions(b, p, fl)
-    if w:
-        return w[0]
-    threats = [a for a in winning_actions(b, -p, fl) if a < N * N]
-    if threats:
+    """Vrátí vynucený tah: okamžitou výhru nebo jediný přímý blok."""
+    wins = winning_actions(b, p, fl)
+    if wins:
+        return int(wins[0])
+
+    # Soupeřovy okamžité výhry umístěním kamene.
+    # Soupeřův FLIP nelze přímo zkopírovat; řeší ho vyhledávání.
+    threats = sorted({
+        int(a) for a in winning_actions(b, -p, fl)
+        if a < N * N
+    })
+
+    # Jedinou hrozbu lze přímo zablokovat.
+    # Při více hrozbách musí rozhodnout hlubší vyhledávání.
+    if len(threats) == 1:
         return threats[0]
+
     return None
 
 # ---------------------------------------------------------------- soupeři
@@ -71,6 +82,11 @@ def heuristic_agent(b, p, fl):
     t = tactics(b, p, fl)
     if t is not None:
         return t
+    legal = np.flatnonzero(legal_mask(b, p, fl))
+    if len(legal) == 0:
+        return None
+    if not np.any(b == 0):
+        return int(legal[0])
     best, bs = None, -1e9
     for r, c in zip(*np.where(b == 0)):
         s = random.random() * 2 - 0.02 * (abs(r - 4.5) + abs(c - 4.5))
@@ -113,6 +129,12 @@ def heuristic_v2(b, p, fl):
             v = line_val(b, r, c, p) + line_val(b, r, c, -p)
             if v > 8000 and v > 2 * best_v:
                 best_v, best_a = v, N * N + int(r) * N + int(c)
+
+    if best_a is None:
+        legal = np.flatnonzero(legal_mask(b, p, fl))
+        if len(legal):
+            best_a = int(legal[0])
+
     return best_a
 
 def random_agent(b, p, fl):
@@ -132,11 +154,22 @@ class Net(nn.Module):
         h = F.relu(self.fc2(h))
         return self.pi(h), torch.tanh(self.v(h))[:, 0]
 
-def net_act(model, b, p, fl, greedy=False, use_tactics=False, temp=1.0):
+def net_act(model, b, p, fl, greedy=False, use_tactics=False, temp=1.0,
+            use_search=False, search_depth=3, search_top_k=6):
     if use_tactics:
         t = tactics(b, p, fl)
         if t is not None:
             return t
+
+    if use_search:
+        action = search_best_action(
+            model, b, p, fl,
+            depth=search_depth,
+            top_k=search_top_k
+        )
+        if action is not None:
+            return int(action)
+
     x = torch.from_numpy(encode(b, p, fl))[None]
     m = torch.from_numpy(legal_mask(b, p, fl))
     with torch.no_grad():
@@ -145,6 +178,130 @@ def net_act(model, b, p, fl, greedy=False, use_tactics=False, temp=1.0):
     if greedy:
         return int(logits.argmax())
     return int(torch.multinomial(F.softmax(logits / temp, 0), 1))
+
+def network_value(model, b, p, fl):
+    """Odhad hodnoty pozice z pohledu hráče p."""
+    x = torch.from_numpy(encode(b, p, fl))[None]
+    with torch.no_grad():
+        _, value = model(x)
+    return float(value.item())
+
+
+def candidate_actions(model, b, p, fl, top_k=6):
+    """Vybere omezenou množinu tahů podle policy sítě a heuristiky."""
+    legal = np.flatnonzero(legal_mask(b, p, fl))
+    if len(legal) == 0:
+        return []
+
+    # Na prázdné desce začínáme poblíž středu.
+    if not np.any(b):
+        return [a for a in (44, 45, 54, 55) if legal_mask(b, p, fl)[a]]
+
+    own_wins = winning_actions(b, p, fl)
+    enemy_wins = winning_actions(b, -p, fl)
+
+    forced = set(int(a) for a in own_wins)
+    # Přímé bloky soupeřových výher umístěním kamene.
+    forced.update(int(a) for a in enemy_wins if a < N * N)
+
+    # Umístění kamene omezíme na okolí již obsazených polí.
+    # FLIP tahy zůstávají kandidáty, protože mohou být takticky zásadní.
+    occupied = np.argwhere(b != 0)
+    near = np.zeros((N, N), dtype=bool)
+
+    for r, c in occupied:
+        r0, r1 = max(0, int(r) - 2), min(N, int(r) + 3)
+        c0, c1 = max(0, int(c) - 2), min(N, int(c) + 3)
+        near[r0:r1, c0:c1] = True
+
+    candidates = []
+    for a in legal:
+        a = int(a)
+        if a >= N * N:
+            candidates.append(a)
+        else:
+            r, c = divmod(a, N)
+            if near[r, c]:
+                candidates.append(a)
+
+    # Pojistka: pokud je oblast okolí prázdná, dovolíme všechny legální tahy.
+    if not candidates:
+        candidates = [int(a) for a in legal]
+
+    x = torch.from_numpy(encode(b, p, fl))[None]
+    with torch.no_grad():
+        logits, _ = model(x)
+    logits = logits[0].detach().cpu().numpy()
+
+    policy_best = sorted(
+        candidates, key=lambda a: float(logits[a]), reverse=True
+    )[:top_k]
+
+    def heuristic_score(a):
+        r, c = divmod(a % (N * N), N)
+        # line_val hodnotí hypotetické položení kamene do (r,c).
+        return line_val(b, r, c, p) + 0.9 * line_val(b, r, c, -p)
+
+    heuristic_best = sorted(
+        candidates, key=heuristic_score, reverse=True
+    )[:top_k]
+
+    # Zachováme všechny okamžité výhry a přímé obrany.
+    result = list(dict.fromkeys(
+        sorted(forced) + policy_best + heuristic_best
+    ))
+    return result
+
+
+def negamax(model, b, p, fl, depth, alpha, beta, top_k=6):
+    """Negamax s Alpha-Beta pruningem; hodnota je vždy z pohledu p."""
+    own_wins = winning_actions(b, p, fl)
+    if own_wins:
+        return 1.0, int(own_wins[0])
+
+    if depth <= 0:
+        return network_value(model, b, p, fl), None
+
+    actions = candidate_actions(model, b, p, fl, top_k=top_k)
+    if not actions:
+        return 0.0, None
+
+    best_score = -float("inf")
+    best_action = None
+
+    for a in actions:
+        b2 = b.copy()
+        fl2 = fl.copy()
+        r, c = apply(b2, p, fl2, int(a))
+
+        if five_at(b2, r, c, p):
+            score = 1.0
+        else:
+            child_score, _ = negamax(
+                model, b2, -p, fl2,
+                depth - 1, -beta, -alpha, top_k
+            )
+            score = -child_score
+
+        if score > best_score:
+            best_score = score
+            best_action = int(a)
+
+        alpha = max(alpha, score)
+        if alpha >= beta:
+            break
+
+    return best_score, best_action
+
+
+def search_best_action(model, b, p, fl, depth=3, top_k=6):
+    """Vrátí nejlepší tah podle neuronové sítě a minimax vyhledávání."""
+    _, action = negamax(
+        model, b, p, fl,
+        depth, -float("inf"), float("inf"), top_k
+    )
+    return action
+
 
 def net_opponent(sd, tactic_prob=0.7):
     m = Net(); m.load_state_dict(sd); m.eval()
@@ -168,9 +325,9 @@ def play_game(learner, opp, lp):
         r, c = apply(b, p, fl, a)
         if five_at(b, r, c, p):
             return rec, (1 if p == lp else -1)
-        if not (b == 0).any():
-            return rec, 0
         p = -p
+        if not legal_mask(b, p, fl).any():
+            return rec, 0
 
 def duel(fa, fb, games):
     """Vrací (výhry A, remízy, výhry B). A střídá barvy."""
@@ -185,9 +342,9 @@ def duel(fa, fb, games):
                 if p == a_col: w += 1
                 else: l += 1
                 break
-            if not (b == 0).any():
-                d += 1; break
             p = -p
+            if not legal_mask(b, p, fl).any():
+                d += 1; break
     return w, d, l
 
 # ---------------------------------------------------------------- symetrie desky
@@ -239,9 +396,16 @@ def save_ckpt(model, opt, pool, it, best, best_sd):
                     it=it, best=best, best_sd=best_sd, bench=BENCH), tmp)
     os.replace(tmp, CKPT)                     # atomicky – soubor se nepoškodí ani při Ctrl+C
 
-def evaluate(model, games):
+def evaluate(model, games, use_search=True, search_depth=3, search_top_k=6):
     model.eval()
-    me = lambda b, p, fl: net_act(model, b, p, fl, greedy=True, use_tactics=True)
+    me = lambda b, p, fl: net_act(
+        model, b, p, fl,
+        greedy=True,
+        use_tactics=True,
+        use_search=use_search,
+        search_depth=search_depth,
+        search_top_k=search_top_k
+    )
     return duel(me, heuristic_v2, games)
 
 def pretrain(model, games=1500, epochs=10, lr=1e-3, bs=256):
@@ -254,9 +418,11 @@ def pretrain(model, games=1500, epochs=10, lr=1e-3, bs=256):
             X.append(encode(b, p, fl)); M.append(legal_mask(b, p, fl)); Y.append(label)
             a = random_agent(b, p, fl) if random.random() < 0.15 else label
             r, c = apply(b, p, fl, a)
-            if five_at(b, r, c, p) or not (b == 0).any():
+            if five_at(b, r, c, p):
                 break
             p = -p
+            if not legal_mask(b, p, fl).any():
+                break
     X = torch.from_numpy(np.array(X)); M = torch.from_numpy(np.array(M))
     Y = torch.tensor(Y)
     o = torch.optim.Adam(model.parameters(), lr=lr)
@@ -374,6 +540,8 @@ def train(iters=1_000_000, games_per_iter=96, eval_every=25, lr=1e-4,
                     if wr > best:
                         best = wr
                         best_sd = clone_sd(model)
+                        pool.append(clone_sd(model))
+                        pool = pool[-30:]
                         export(model, "weights.npz")
                         torch.save(best_sd, "model.pt")
                         msg = f" ** NOVÝ NEJLEPŠÍ {best:.2f} -> weights.npz"
