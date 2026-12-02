@@ -19,7 +19,7 @@ DIRS = [
 # 1. NAČTENÍ NEURONOVÉ SÍTĚ
 # ============================================================
 
-WEIGHTS_PATH = Path(__file__).resolve().parent / "weights.npz"
+WEIGHTS_PATH = Path(__file__).resolve().parent / "best.pth"
 
 try:
     with np.load(WEIGHTS_PATH, allow_pickle=False) as data:

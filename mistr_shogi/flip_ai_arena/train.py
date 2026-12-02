@@ -50,24 +50,42 @@ def winning_actions(b, p, fl):
     return res
 
 def tactics(b, p, fl):
-    """Vrátí vynucený tah: okamžitou výhru nebo jediný přímý blok."""
+    """Okamžitá výhra; jinak obrana proti VŠEM soupeřovým výhrám,
+    včetně výher dosažitelných soupeřovým FLIPem."""
     wins = winning_actions(b, p, fl)
     if wins:
         return int(wins[0])
 
-    # Soupeřovy okamžité výhry umístěním kamene.
-    # Soupeřův FLIP nelze přímo zkopírovat; řeší ho vyhledávání.
-    threats = sorted({
-        int(a) for a in winning_actions(b, -p, fl)
-        if a < N * N
-    })
+    threats = winning_actions(b, -p, fl)
+    if not threats:
+        return None
 
-    # Jedinou hrozbu lze přímo zablokovat.
-    # Při více hrozbách musí rozhodnout hlubší vyhledávání.
-    if len(threats) == 1:
-        return threats[0]
+    # Simuluj každý náš legální tah. Vyber ten, po kterém soupeři
+    # zůstane nejméně okamžitých výher. Tím se řeší i counter-FLIP.
+    legal = np.flatnonzero(legal_mask(b, p, fl))
+    best_action, best_count = None, float("inf")
 
-    return None
+    for a in legal:
+        a = int(a)
+        b2 = b.copy()
+        fl2 = fl.copy()
+        r, c = apply(b2, p, fl2, a)
+
+        if five_at(b2, r, c, p):
+            return a
+
+        remaining = winning_actions(b2, -p, fl2)
+        count = len(remaining)
+
+        if count < best_count:
+            best_count = count
+            best_action = a
+            if count == 0:
+                # Nezastavujeme hned: může existovat stejně bezpečný
+                # tah, ale první bezpečný je už dostatečný pro obranu.
+                break
+
+    return best_action
 
 # ---------------------------------------------------------------- soupeři
 def run(b, r, c, p, dr, dc):
@@ -117,25 +135,39 @@ def line_val(b, r, c, p):
 def heuristic_v2(b, p, fl):
     t = tactics(b, p, fl)
     if t is not None:
-        return t
-    best_a, best_v = None, -1e18
-    for r, c in zip(*np.where(b == 0)):
-        v = line_val(b, r, c, p) + 0.9 * line_val(b, r, c, -p)
-        v += random.random() * 3 - 0.02 * (abs(r - 4.5) + abs(c - 4.5))
-        if v > best_v:
-            best_v, best_a = v, int(r) * N + int(c)
-    if fl[p] > 0:                      # FLIP jen když je výrazně lepší než nejlepší položení
-        for r, c in zip(*np.where(b == -p)):
-            v = line_val(b, r, c, p) + line_val(b, r, c, -p)
-            if v > 8000 and v > 2 * best_v:
-                best_v, best_a = v, N * N + int(r) * N + int(c)
+        return int(t)
 
-    if best_a is None:
-        legal = np.flatnonzero(legal_mask(b, p, fl))
-        if len(legal):
-            best_a = int(legal[0])
+    legal = np.flatnonzero(legal_mask(b, p, fl))
+    if len(legal) == 0:
+        return None
 
-    return best_a
+    best_a, best_v = None, -1e30
+
+    for a in legal:
+        a = int(a)
+        b2 = b.copy()
+        fl2 = fl.copy()
+        r, c = apply(b2, p, fl2, a)
+
+        if five_at(b2, r, c, p):
+            return a
+
+        # Skutečná simulace umístění NEBO převrácení kamene.
+        own = line_val(b2, r, c, p)
+        enemy = line_val(b2, r, c, -p)
+
+        danger = len(winning_actions(b2, -p, fl2))
+        resource_cost = 0.0 if a < N * N else 180.0
+        center = 0.02 * (abs(r - 4.5) + abs(c - 4.5))
+
+        value = own - 1.10 * enemy - 30000.0 * danger
+        value -= resource_cost + center
+        value += random.random() * 0.01
+
+        if value > best_v:
+            best_v, best_a = value, a
+
+    return int(best_a) if best_a is not None else int(legal[0])
 
 def random_agent(b, p, fl):
     return int(random.choice(np.flatnonzero(legal_mask(b, p, fl))))
@@ -202,7 +234,29 @@ def candidate_actions(model, b, p, fl, top_k=6):
 
     forced = set(int(a) for a in own_wins)
     # Přímé bloky soupeřových výher umístěním kamene.
+    # Do našeho seznamu patří jen naše legální obranné tahy.
+    # Soupeřovy FLIP indexy nelze převzít jako naše akce.
     forced.update(int(a) for a in enemy_wins if a < N * N)
+
+    # Pokud soupeř hrozí okamžitou výhrou (i přes FLIP), přidej
+    # naše tahy, které jeho hrozby nejvíce omezí.
+    if enemy_wins:
+        defensive = []
+        best_threats = float("inf")
+        for a in legal:
+            a = int(a)
+            b2, fl2 = b.copy(), fl.copy()
+            rr, cc = apply(b2, p, fl2, a)
+            if five_at(b2, rr, cc, p):
+                defensive = [a]
+                best_threats = -1
+                break
+            count = len(winning_actions(b2, -p, fl2))
+            if count < best_threats:
+                best_threats, defensive = count, [a]
+            elif count == best_threats:
+                defensive.append(a)
+        forced.update(defensive)
 
     # Umístění kamene omezíme na okolí již obsazených polí.
     # FLIP tahy zůstávají kandidáty, protože mohou být takticky zásadní.
@@ -238,9 +292,16 @@ def candidate_actions(model, b, p, fl, top_k=6):
     )[:top_k]
 
     def heuristic_score(a):
-        r, c = divmod(a % (N * N), N)
-        # line_val hodnotí hypotetické položení kamene do (r,c).
-        return line_val(b, r, c, p) + 0.9 * line_val(b, r, c, -p)
+        b2 = b.copy()
+        fl2 = fl.copy()
+        r, c = apply(b2, p, fl2, int(a))
+        if five_at(b2, r, c, p):
+            return 1e12
+        own = line_val(b2, r, c, p)
+        enemy = line_val(b2, r, c, -p)
+        danger = len(winning_actions(b2, -p, fl2))
+        flip_cost = 180.0 if a >= N * N else 0.0
+        return own - 1.1 * enemy - 30000.0 * danger - flip_cost
 
     heuristic_best = sorted(
         candidates, key=heuristic_score, reverse=True
@@ -318,7 +379,13 @@ def play_game(learner, opp, lp):
                 a = t                      # jistý tah, neučíme se z něj
             else:
                 m = legal_mask(b, p, fl); x = encode(b, p, fl)
-                a = net_act(learner, b, p, fl)
+                a = net_act(
+                    learner, b, p, fl,
+                    use_tactics=True,
+                    use_search=True,
+                    search_depth=2,
+                    search_top_k=5
+                )
                 rec.append((x, m, a))
         else:
             a = opp(b, p, fl)
@@ -379,6 +446,25 @@ def export(model, path):
              W2=sd["fc2.weight"], b2=sd["fc2.bias"],
              W3=sd["pi.weight"], b3=sd["pi.bias"],
              W4=sd["v.weight"], b4=sd["v.bias"])
+
+
+def save_pth(model, path):
+    """Uloží přenositelné váhy pro PyTorch i Arena adapter."""
+    payload = {
+        "format": "flip_ai_mlp_v2",
+        "board_size": N,
+        "win_length": WIN,
+        "max_flips": MAXF,
+        "model_config": {"hidden": 256, "input": 202, "policy": 200},
+        "model_state_dict": {
+            k: v.detach().cpu().clone()
+            for k, v in model.state_dict().items()
+        },
+    }
+    tmp = str(path) + ".tmp"
+    torch.save(payload, tmp)
+    os.replace(tmp, path)
+
 
 def load_npz_into(model, path):
     d = np.load(path)
@@ -441,8 +527,8 @@ def clone_sd(model):
     return {k: t.clone() for k, t in model.state_dict().items()}
 
 # ---------------------------------------------------------------- trénink
-def train(iters=1_000_000, games_per_iter=96, eval_every=25, lr=1e-4,
-          eval_games=100, fresh=False, from_npz=None):
+def train(iters=5_000, games_per_iter=24, eval_every=25, lr=1e-4,
+          eval_games=40, fresh=False, from_npz=None):
     model = Net()
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     pool, best, best_sd, it0 = [], -1.0, None, 0
@@ -469,6 +555,8 @@ def train(iters=1_000_000, games_per_iter=96, eval_every=25, lr=1e-4,
     else:
         print("Začínám od nuly.")
         pretrain(model)
+        best_sd = clone_sd(model)
+        save_pth(model, "best.pth")
 
     t0 = time.time()
     it = it0
@@ -542,10 +630,11 @@ def train(iters=1_000_000, games_per_iter=96, eval_every=25, lr=1e-4,
                         best_sd = clone_sd(model)
                         pool.append(clone_sd(model))
                         pool = pool[-30:]
-                        export(model, "weights.npz")
-                        torch.save(best_sd, "model.pt")
-                        msg = f" ** NOVÝ NEJLEPŠÍ {best:.2f} -> weights.npz"
-                export(model, "weights_latest.npz")
+                        save_pth(model, "best.pth")
+                        torch.save(best_sd, "model_state.pt")
+                        msg = f" ** NOVÝ NEJLEPŠÍ {best:.2f} -> best.pth"
+                save_pth(model, "latest.pth")
+                export(model, "weights_latest.npz")  # kompatibilní záloha
                 save_ckpt(model, opt, pool, it, best, best_sd)
                 print(f"it {it:6d} | train winrate {np.mean(np.array(outs) == 1):.2f} "
                       f"| vs heuristic_v2 W{w} D{d} L{l} | best {best:.2f} "
@@ -554,7 +643,12 @@ def train(iters=1_000_000, games_per_iter=96, eval_every=25, lr=1e-4,
         print("\nPřerušeno, ukládám stav...")
     finally:
         save_ckpt(model, opt, pool, it, best, best_sd)
-        export(model, "weights_latest.npz")
+        save_pth(model, "latest.pth")
+        if best_sd is not None:
+            best_model = Net()
+            best_model.load_state_dict(best_sd)
+            save_pth(best_model, "best.pth")
+        export(model, "weights_latest.npz")  # kompatibilní záloha
         print(f"Uloženo (iterace {it}, best {best:.2f}). Příště pokračuj stejným příkazem.")
 
 if __name__ == "__main__":
