@@ -1,0 +1,6 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+2,ava,Flip Neural Network,Flip Neural Network,B,Flip Neural Network,five,16,17.204,game_0002.jsonl
+3,ava,Flip Neural Network,Flip Neural Network,B,Flip Neural Network,five,16,2.78,game_0003.jsonl
+4,ava,Flip Neural Network,Flip Neural Network,B,Flip Neural Network,five,16,1.845,game_0004.jsonl
+5,ava,Flip Neural Network,Flip Neural Network,B,Flip Neural Network,five,16,1.799,game_0005.jsonl
+6,ava,Flip Neural Network,Flip Neural Network,,,aborted,10,6.203,game_0006.jsonl

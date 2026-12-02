@@ -1,0 +1,24 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+1,hva,human,Flip Neural Network - Tactical,B,Flip Neural Network - Tactical,five,22,28.319,game_0001.jsonl
+2,hva,human,Flip Neural Network - Tactical,R,human,five,19,17.403,game_0002.jsonl
+3,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,29,16.913,game_0003.jsonl
+4,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,37,9.786,game_0004.jsonl
+5,ava,Jarvis v4,Flip Neural Network - Tactical,R,Jarvis v4,five,25,6.285,game_0005.jsonl
+6,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,23,6.105,game_0006.jsonl
+7,ava,Jarvis v4,Flip Neural Network - Tactical,B,Flip Neural Network - Tactical,five,26,6.723,game_0007.jsonl
+8,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,37,9.386,game_0008.jsonl
+9,ava,Jarvis v4,Flip Neural Network - Tactical,B,Flip Neural Network - Tactical,five,28,7.281,game_0009.jsonl
+10,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,21,5.558,game_0010.jsonl
+11,ava,Jarvis v4,Flip Neural Network - Tactical,B,Flip Neural Network - Tactical,five,48,11.551,game_0011.jsonl
+12,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,37,9.595,game_0012.jsonl
+13,ava,Jarvis v4,Flip Neural Network - Tactical,R,Jarvis v4,five,23,6.144,game_0013.jsonl
+14,ava,Flip Neural Network - Tactical,chatgpt,B,chatgpt,five,26,3.998,game_0014.jsonl
+15,ava,chatgpt,Flip Neural Network - Tactical,R,chatgpt,five,17,2.651,game_0015.jsonl
+16,ava,Flip Neural Network - Tactical,chatgpt,B,chatgpt,five,16,2.476,game_0016.jsonl
+17,ava,chatgpt,Flip Neural Network - Tactical,R,chatgpt,five,17,2.622,game_0017.jsonl
+18,ava,Flip Neural Network - Tactical,chatgpt,B,chatgpt,five,28,4.176,game_0018.jsonl
+19,ava,chatgpt,Flip Neural Network - Tactical,R,chatgpt,five,19,2.845,game_0019.jsonl
+20,ava,Flip Neural Network - Tactical,chatgpt,B,chatgpt,five,16,2.478,game_0020.jsonl
+21,ava,chatgpt,Flip Neural Network - Tactical,R,chatgpt,five,17,2.624,game_0021.jsonl
+22,ava,Flip Neural Network - Tactical,chatgpt,B,chatgpt,five,16,2.455,game_0022.jsonl
+23,ava,chatgpt,Flip Neural Network - Tactical,R,chatgpt,five,21,3.183,game_0023.jsonl

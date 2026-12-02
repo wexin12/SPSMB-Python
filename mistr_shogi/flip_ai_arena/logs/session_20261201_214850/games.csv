@@ -1,3 +1,0 @@
-game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
-2,ava,MLP-selfplay,MLP-selfplay,B,MLP-selfplay,five,54,48.228,game_0002.jsonl
-4,hva,human,MLP-selfplay,B,MLP-selfplay,five,28,46.653,game_0004.jsonl

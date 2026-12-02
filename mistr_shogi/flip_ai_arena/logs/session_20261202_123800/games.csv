@@ -1,0 +1,4 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+1,hva,human,Flip Neural Network - Tactical,R,human,five,21,39.722,game_0001.jsonl
+2,hva,human,Flip Neural Network - Tactical,R,human,five,23,35.657,game_0002.jsonl
+3,hva,human,Flip Neural Network - Tactical,B,Flip Neural Network - Tactical,five,14,10.02,game_0003.jsonl

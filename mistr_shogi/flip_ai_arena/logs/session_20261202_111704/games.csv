@@ -1,0 +1,6 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+2,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,31,20.384,game_0002.jsonl
+3,ava,Jarvis v4,Flip Neural Network - Tactical,B,Flip Neural Network - Tactical,five,20,5.316,game_0003.jsonl
+4,ava,Flip Neural Network - Tactical,Jarvis v4,B,Jarvis v4,five,44,10.365,game_0004.jsonl
+5,ava,Jarvis v4,Flip Neural Network - Tactical,R,Jarvis v4,five,27,6.785,game_0005.jsonl
+6,ava,Flip Neural Network - Tactical,Jarvis v4,R,Flip Neural Network - Tactical,five,33,8.765,game_0006.jsonl

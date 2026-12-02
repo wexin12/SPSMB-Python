@@ -1,0 +1,12 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+2,ava,Flip Neural Network,Jarvis v4,B,Jarvis v4,five,12,8.39,game_0002.jsonl
+3,ava,Flip Neural Network,Jarvis v4,B,Jarvis v4,five,12,2.947,game_0003.jsonl
+4,ava,Jarvis v4,Flip Neural Network,R,Jarvis v4,five,15,3.846,game_0004.jsonl
+5,ava,Flip Neural Network,Jarvis v4,B,Jarvis v4,five,16,4.017,game_0005.jsonl
+6,ava,Jarvis v4,Flip Neural Network,R,Jarvis v4,five,19,4.95,game_0006.jsonl
+7,ava,Flip Neural Network,Jarvis v4,B,Jarvis v4,five,16,3.99,game_0007.jsonl
+8,ava,Jarvis v4,Flip Neural Network,R,Jarvis v4,five,19,4.936,game_0008.jsonl
+9,ava,Flip Neural Network,Jarvis v4,B,Jarvis v4,five,18,4.548,game_0009.jsonl
+10,ava,Jarvis v4,Flip Neural Network,R,Jarvis v4,five,9,2.279,game_0010.jsonl
+11,ava,Flip Neural Network,Jarvis v4,B,Jarvis v4,five,14,3.451,game_0011.jsonl
+12,ava,Jarvis v4,Flip Neural Network,R,Jarvis v4,five,17,4.453,game_0012.jsonl

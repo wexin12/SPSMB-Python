@@ -1,0 +1,73 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+2,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,21,22.339,game_0002.jsonl
+3,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,36,8.8,game_0003.jsonl
+4,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,19,4.658,game_0004.jsonl
+5,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,30,7.831,game_0005.jsonl
+6,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,21,5.282,game_0006.jsonl
+7,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,26,6.627,game_0007.jsonl
+8,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,25,6.191,game_0008.jsonl
+9,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,44,10.973,game_0009.jsonl
+10,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,25,6.266,game_0010.jsonl
+11,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,23,5.437,game_0011.jsonl
+12,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,29,7.265,game_0012.jsonl
+13,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,43,10.003,game_0013.jsonl
+14,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,19,4.735,game_0014.jsonl
+15,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,23,5.718,game_0015.jsonl
+16,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,27,6.567,game_0016.jsonl
+17,ava,Jarvis v4,Magnat lvl. 100,,,draw,106,21.165,game_0017.jsonl
+18,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,21,5.074,game_0018.jsonl
+19,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,29,7.094,game_0019.jsonl
+20,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,27,6.755,game_0020.jsonl
+21,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,29,7.44,game_0021.jsonl
+22,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,41,10.045,game_0022.jsonl
+23,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,35,8.948,game_0023.jsonl
+24,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,41,10.165,game_0024.jsonl
+25,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,29,7.234,game_0025.jsonl
+26,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,23,5.626,game_0026.jsonl
+27,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,20,5.032,game_0027.jsonl
+28,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,47,11.455,game_0028.jsonl
+29,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,38,10.373,game_0029.jsonl
+30,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,53,15.071,game_0030.jsonl
+31,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,24,5.938,game_0031.jsonl
+32,ava,Magnat lvl. 100,Jarvis v4,B,Jarvis v4,five,40,9.478,game_0032.jsonl
+33,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,36,8.907,game_0033.jsonl
+34,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,27,6.64,game_0034.jsonl
+35,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,29,6.813,game_0035.jsonl
+36,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,25,6.105,game_0036.jsonl
+37,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,21,4.744,game_0037.jsonl
+38,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,45,11.052,game_0038.jsonl
+39,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,21,4.729,game_0039.jsonl
+40,ava,Magnat lvl. 100,Jarvis v4,B,Jarvis v4,five,38,9.012,game_0040.jsonl
+41,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,28,7.387,game_0041.jsonl
+42,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,25,8.405,game_0042.jsonl
+43,ava,Jarvis v4,Magnat lvl. 100,R,Jarvis v4,five,39,11.454,game_0043.jsonl
+44,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,31,8.878,game_0044.jsonl
+45,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,32,8.279,game_0045.jsonl
+46,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,35,10.893,game_0046.jsonl
+47,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,20,6.848,game_0047.jsonl
+48,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,25,8.072,game_0048.jsonl
+49,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,42,13.361,game_0049.jsonl
+50,ava,Magnat lvl. 100,Jarvis v4,R,Magnat lvl. 100,five,21,7.021,game_0050.jsonl
+51,ava,Jarvis v4,Magnat lvl. 100,B,Magnat lvl. 100,five,24,7.293,game_0051.jsonl
+52,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,20,2.788,game_0052.jsonl
+53,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,19,2.645,game_0053.jsonl
+54,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,16,2.329,game_0054.jsonl
+55,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,19,2.586,game_0055.jsonl
+56,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,16,2.353,game_0056.jsonl
+57,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,17,2.471,game_0057.jsonl
+58,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,20,2.756,game_0058.jsonl
+59,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,19,2.646,game_0059.jsonl
+60,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,16,2.315,game_0060.jsonl
+61,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,19,2.688,game_0061.jsonl
+62,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,16,2.555,game_0062.jsonl
+63,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,19,3.276,game_0063.jsonl
+64,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,16,2.885,game_0064.jsonl
+65,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,19,2.91,game_0065.jsonl
+66,ava,Magnat lvl. 100,chatgpt,B,chatgpt,five,16,2.322,game_0066.jsonl
+67,ava,chatgpt,Magnat lvl. 100,R,chatgpt,five,21,2.976,game_0067.jsonl
+68,ava,Magnat lvl. 100,Magnat lvl. 100,B,Magnat lvl. 100,five,20,18.423,game_0068.jsonl
+69,ava,Magnat lvl. 100,Magnat lvl. 100,R,Magnat lvl. 100,five,21,5.975,game_0069.jsonl
+70,ava,Magnat lvl. 100,Magnat lvl. 100,R,Magnat lvl. 100,five,21,2.719,game_0070.jsonl
+71,ava,Magnat lvl. 100,Magnat lvl. 100,R,Magnat lvl. 100,five,21,2.743,game_0071.jsonl
+72,ava,Magnat lvl. 100,Magnat lvl. 100,R,Magnat lvl. 100,five,21,2.77,game_0072.jsonl
+73,ava,Magnat lvl. 100,Magnat lvl. 100,R,Magnat lvl. 100,five,21,2.808,game_0073.jsonl

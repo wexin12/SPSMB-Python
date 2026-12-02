@@ -1,0 +1,11 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+2,ava,ai_2,example_ai,B,example_ai,five,74,20.15,game_0002.jsonl
+3,ava,example_ai,ai_2,R,example_ai,five,33,3.803,game_0003.jsonl
+4,ava,ai_2,example_ai,R,ai_2,five,67,7.639,game_0004.jsonl
+5,ava,example_ai,ai_2,R,example_ai,five,55,6.24,game_0005.jsonl
+6,ava,ai_2,example_ai,R,ai_2,five,65,7.942,game_0006.jsonl
+7,ava,example_ai,ai_2,R,example_ai,five,43,5.351,game_0007.jsonl
+8,ava,ai_2,example_ai,R,ai_2,five,89,10.659,game_0008.jsonl
+9,ava,example_ai,ai_2,B,ai_2,five,70,8.315,game_0009.jsonl
+10,ava,ai_2,example_ai,B,example_ai,five,64,7.625,game_0010.jsonl
+11,ava,example_ai,ai_2,R,example_ai,five,69,8.106,game_0011.jsonl

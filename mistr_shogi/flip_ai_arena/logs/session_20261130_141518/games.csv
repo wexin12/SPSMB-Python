@@ -1,0 +1,2 @@
+game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
+1,hva,human,example_ai,R,human,five,11,15.683,game_0001.jsonl

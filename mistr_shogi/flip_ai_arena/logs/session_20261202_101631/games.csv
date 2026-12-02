@@ -1,2 +1,0 @@
-game_id,mode,red_agent,blue_agent,winner,winner_agent,reason,moves,duration_s,file
-5,hva,human,MLP-selfplay,,,aborted,32,35.274,game_0005.jsonl
